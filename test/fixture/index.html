@@ -1,0 +1,37 @@
+<!doctype html><title>Crumb test page</title><h1>test</h1>
+<script>
+(async () => {
+  localStorage.clear(); sessionStorage.clear();
+  localStorage.setItem('token', 'eyJhbGciOi.abc.def');
+  localStorage.setItem('settings', JSON.stringify({ theme: 'dark', list: [1, 2, 3] }));
+  localStorage.setItem('<img src=x onerror=alert(1)>', '<script>alert(1)<\/script>');
+  localStorage.setItem('empty', '');
+  localStorage.setItem('long', 'x'.repeat(150000));
+  sessionStorage.setItem('csrf', 'abc123');
+  document.cookie = 'js_cookie=hello; path=/';
+  await new Promise((res, rej) => { const d = indexedDB.deleteDatabase('appdb'); d.onsuccess = res; d.onerror = rej; });
+  const db = await new Promise((res, rej) => {
+    const r = indexedDB.open('appdb', 3);
+    r.onupgradeneeded = () => {
+      const db = r.result;
+      db.createObjectStore('users', { keyPath: 'id' }).createIndex('email', 'email', { unique: true });
+      db.createObjectStore('bulk', { autoIncrement: true });
+      db.createObjectStore('empty');
+    };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const o = { id: 1, email: 'a@example.test', created: new Date(0), tags: new Set(['x']), map: new Map([[1, 'one']]),
+    buf: new Uint8Array([1, 2, 3]), big: 10n, nan: NaN, blob: new Blob(['hi'], { type: 'text/plain' }), re: /a+/g, undef: undefined };
+  o.self = o;
+  const tx = db.transaction(['users', 'bulk'], 'readwrite');
+  tx.objectStore('users').put(o);
+  tx.objectStore('users').put({ id: 2, email: 'b@example.test' });
+  for (let i = 0; i < 600; i++) tx.objectStore('bulk').add({ i });
+  await new Promise((res) => (tx.oncomplete = res));
+  db.close();
+  const c = await caches.open('static-v1'); await c.put('/asset.js', new Response('1'));
+  await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.ready;
+  window.__ready = true;
+})().catch((e) => (window.__ready = 'ERR ' + e));
+</script>

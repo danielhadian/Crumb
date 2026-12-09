@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Crumb</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5" /><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" /></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+    </svg>
+
+    <header class="top">
+      <img id="favicon" class="favicon" alt="" width="18" height="18" />
+      <div class="site">
+        <div id="host" class="host">Crumb</div>
+        <div id="url" class="url"></div>
+      </div>
+      <button id="refresh" class="icon-btn" type="button" title="Refresh" aria-label="Refresh">
+        <svg><use href="#i-refresh" /></svg>
+      </button>
+    </header>
+
+    <nav id="tabs" class="tabs" role="tablist" aria-label="Storage type"></nav>
+
+    <div class="toolbar">
+      <label class="search">
+        <svg><use href="#i-search" /></svg>
+        <input id="search" type="search" placeholder="Filter by name or value" autocomplete="off" spellcheck="false" aria-label="Filter" />
+      </label>
+      <button id="copy-header" class="chip" type="button" title="Copy cookies as an HTTP Cookie header">Cookie header</button>
+      <button id="copy-view" class="chip" type="button" title="Copy everything as JSON" disabled>
+        <svg><use href="#i-copy" /></svg><span id="copy-view-label">Copy</span>
+      </button>
+    </div>
+
+    <main id="list" class="list" role="tabpanel"></main>
+
+    <footer class="actions">
+      <button id="copy-all" class="btn primary" type="button" title="Copy every data type as one JSON document" disabled>Copy all</button>
+      <button id="export" class="btn" type="button" disabled>Export JSON</button>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

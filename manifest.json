@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Crumb",
+  "version": "1.0.0",
+  "description": "Inspect, copy and export the current site's cookies, Web Storage, IndexedDB, Cache Storage and service workers as JSON.",
+  "minimum_chrome_version": "120",
+  "permissions": ["cookies", "scripting", "downloads", "favicon"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "Crumb",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+K" },
+      "description": "Open Crumb"
+    }
+  }
+}
