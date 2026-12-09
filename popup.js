@@ -561,11 +561,19 @@ function selectView(key) {
 /* ---------- layout ---------- */
 
 // The popup frame itself never scrolls: if Chrome gives the popup less height than the
-// layout wants (browser zoom, small screens), shrink the body so only the list scrolls.
+// layout wants (it caps popups at 600 screen px, so at 125% zoom 580 CSS px won't fit),
+// cap the body at the window height so only the list scrolls.
+//
+// Chrome sizes the popup window from the body, so this must never make the body taller
+// than the window it was given: removing the cap to re-measure made Chrome grow the
+// window, then shrink it again, so the popup shook on every open. With max-height the
+// window and body agree after one adjustment. Heights below MIN_FIT_HEIGHT are
+// Chrome's tiny starting size while it auto-sizes the popup, not a real limit (even
+// 500% zoom leaves 120 CSS px), so they're ignored instead of becoming the cap.
+const MIN_FIT_HEIGHT = 100;
 function fitToPopup() {
-  document.body.style.height = '';
   const available = window.innerHeight;
-  if (available > 0 && available < document.body.offsetHeight) document.body.style.height = `${available}px`;
+  if (available >= MIN_FIT_HEIGHT) document.body.style.maxHeight = `${available}px`;
 }
 
 /* ---------- wiring ---------- */
@@ -633,7 +641,6 @@ async function init() {
     els.host.textContent = 'Nothing to read here';
     els.url.textContent = url ? clip(url, 60) : '';
     els.list.replaceChildren(stateBox('Open a website to use Crumb', 'Browser pages, the Web Store and local files have no site storage to read.'));
-    fitToPopup();
     return;
   }
 

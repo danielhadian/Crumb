@@ -117,4 +117,5 @@ npm run package        # dist/crumb-v1.0.0.zip
 The test loads the extension into a disposable headless Chrome profile and serves a local fixture.
 It checks cookies (HttpOnly, partitioned, path scoping), Web Storage, IndexedDB encoding and limits,
 the other storage types, the All view, filtering and copying, the Cookie header, export, layout at
-a reduced popup height, the dark theme, unsupported pages, and that page markup is never executed.
+a reduced popup height, that the real action popup settles at a stable size without resizing
+itself, the dark theme, unsupported pages, and that page markup is never executed.

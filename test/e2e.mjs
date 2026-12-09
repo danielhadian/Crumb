@@ -306,6 +306,34 @@ try {
     await send('Emulation.setEmulatedMedia', { features: [] }, pop.sessionId);
   });
 
+  // The steps above load popup.html in a tab; only the real action popup is sized by Chrome from its content.
+  await step('the real popup settles at once and fills its window (no resize loop)', async () => {
+    await send('Target.activateTarget', { targetId: site.targetId });
+    assert.equal(await P(`chrome.action.openPopup().then(() => 'ok', (e) => e.message)`), 'ok');
+    let target;
+    for (let i = 0; i < 30 && !target; i++) {
+      await sleep(100);
+      target = (await send('Target.getTargets')).targetInfos.find((t) => t.url.endsWith('/popup.html') && t.targetId !== pop.targetId);
+    }
+    assert.ok(target, 'the action popup did not open');
+    const { sessionId } = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
+    try {
+      await sleep(1000);
+      const m = await evaluate(sessionId, `new Promise((done) => {
+        let resizes = 0;
+        addEventListener('resize', () => resizes++);
+        setTimeout(() => done({ resizes, innerHeight, body: document.body.offsetHeight,
+          footerBottom: document.querySelector('.actions').getBoundingClientRect().bottom }), 700);
+      })`);
+      assert.equal(m.resizes, 0, `popup still resizing ${m.resizes} times in 0.7s`);
+      assert.ok(m.innerHeight >= 100, `popup collapsed to ${m.innerHeight}px`);
+      assert.equal(m.body, m.innerHeight, 'body and popup window disagree on height');
+      assert.ok(m.footerBottom <= m.innerHeight + 0.5, 'footer cut off in the real popup');
+    } finally {
+      await send('Target.closeTarget', { targetId: target.targetId });
+    }
+  });
+
   await step('browser pages get a clear message instead of an error', async () => {
     await send('Page.navigate', { url: 'about:blank' }, site.sessionId);
     await sleep(300);

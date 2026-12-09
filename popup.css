@@ -572,17 +572,10 @@ svg {
   display: none;
 }
 
-.unsupported {
-  height: auto;
-}
-
+/* The body keeps its full height here: shrinking after the page check would resize the open popup. */
 .unsupported .favicon,
 .unsupported #refresh {
   display: none;
-}
-
-.unsupported .list {
-  flex: none;
 }
 
 .unsupported .state {
